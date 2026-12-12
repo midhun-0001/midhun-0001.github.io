@@ -4,6 +4,15 @@
    each chapter adds its own scene on top (drones, ground link, constellation, the road, the tank, the sketch…). */
 (() => {
   const S = window.SITE || {};
+  // an old copy of the page (phones keep them for a while): if a newer version is online, reload once
+  (() => {
+    const build = (document.querySelector('meta[name="build"]') || {}).content;
+    if (!build || build === 'dev') return;
+    fetch(`version.txt?${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
+      v = v.trim();
+      if (v && v > build && sessionStorage.getItem('reloaded-for') !== v) { sessionStorage.setItem('reloaded-for', v); location.reload(); }
+    }).catch(() => {});
+  })();
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const root = document.documentElement;
