@@ -931,3 +931,14 @@ html.has-cursor .intro-date { cursor: none; }
   .ga-pic .ga-bg { filter: brightness(.45) saturate(1.2); image-rendering: auto; }
 }
 @media (max-width: 720px), (pointer: coarse) { .ga-pic .ga-bg:not([src^="data:"]) { opacity: 0; } }
+/* chapter 07 with a YouTube Short: the frame turns portrait to fit it */
+.ride.yt { top: 39%; left: 72%; }   /* between the text and the rail, above the mission status panel */
+.ride.yt .tank-glass { width: auto; height: min(52vh, 560px); aspect-ratio: 9 / 16; }
+/* the player is a little taller than the frame, so YouTube's title strip sits outside it */
+.yt-frame { position: absolute; left: 0; top: -9%; width: 100%; height: 118%; border: 0; pointer-events: none; background: #000; }
+.ride.yt .tank-credit { left: 12px; right: 12px; bottom: 10px; text-align: center; }
+@media (max-width: 720px) {
+  .ride.yt { top: 0; left: 0; right: 0; }
+  .ride.yt .tank-glass { margin: 0 auto; width: auto; height: 50vh; aspect-ratio: 9 / 16; border-radius: 0 0 14px 14px; }
+  .ride.yt .tank-credit { top: calc(50vh - 22px); bottom: auto; left: 0; right: 0; text-align: center; }
+}

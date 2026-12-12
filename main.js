@@ -834,9 +834,42 @@
   const tankClip = OWNV.aquarium
     ? makeClip($('#tank'), $('#tank-vid'), $('#tank-credit'), OWNV.aquarium, '', '', null)
     : makeClip($('#tank'), $('#tank-vid'), $('#tank-credit'), (lite && S.aquariumVideoSmall) || S.aquariumVideo, S.aquariumPoster, S.aquariumCredit, TRACKS.tank);
+  /* a YouTube video in a chapter frame: muted, looping, no controls. It is embedded with YouTube's own
+     player (allowed for any public video, unlike copying the file), created only when the chapter is
+     reached, and paused whenever it is off screen. */
+  function makeYtClip(el, id, credit, tag) {
+    const c = { ok: true, shown: -1 };
+    const glass = $('.tank-glass', el);
+    el.classList.add('yt');
+    $('video', glass)?.remove();
+    if (tag) $('.tank-tag', el).lastChild.textContent = tag;
+    $('.tank-credit', el).textContent = credit || '';
+    let frame = null, playing = false;
+    const cmd = (func) => frame && frame.contentWindow && frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*');
+    const make = () => {
+      const q = new URLSearchParams({ autoplay: 1, mute: 1, loop: 1, playlist: id, controls: 0, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, disablekb: 1, fs: 0, enablejsapi: 1 });
+      frame = h('iframe', { class: 'yt-frame', src: `https://www.youtube-nocookie.com/embed/${id}?${q}`, title: 'Longboard video', allow: 'autoplay; encrypted-media; picture-in-picture', tabindex: '-1', loading: 'eager', referrerpolicy: 'strict-origin-when-cross-origin' });
+      frame.addEventListener('load', () => { playing = true; });
+      glass.prepend(frame);
+    };
+    c.frame = (wt) => {
+      const o = Math.round(smooth(clamp(wt)) * 100) / 100;
+      if (o === c.shown) return;
+      c.shown = o;
+      el.style.opacity = o;
+      el.style.visibility = o > 0.01 ? 'visible' : 'hidden';
+      el.style.transform = innerWidth > 720 ? `translate(-50%, calc(-50% + ${(1 - o) * 40}px)) scale(${0.96 + o * 0.04})` : '';
+      if (o > 0.01 && !frame) make();
+      if (o > 0.05 && !playing && frame) { cmd('playVideo'); playing = true; }
+      else if (o <= 0.05 && playing) { cmd('pauseVideo'); playing = false; }
+    };
+    return c;
+  }
   const rideClip = OWNV.longboard
     ? makeClip($('#ride'), $('#ride-vid'), $('#ride-credit'), OWNV.longboard, '', '', null)
-    : makeClip($('#ride'), $('#ride-vid'), $('#ride-credit'), (lite && S.longboardVideoSmall) || S.longboardVideo, S.longboardPoster, S.longboardCredit, TRACKS.ride);
+    : S.longboardYouTube
+      ? makeYtClip($('#ride'), S.longboardYouTube, S.longboardYouTubeCredit, S.longboardYouTubeTag)
+      : makeClip($('#ride'), $('#ride-vid'), $('#ride-credit'), (lite && S.longboardVideoSmall) || S.longboardVideo, S.longboardPoster, S.longboardCredit, TRACKS.ride);
   let tankOk = tankClip.ok;
   const tankFrame = (wt) => { tankClip.frame(wt); tankOk = tankClip.ok; };
 

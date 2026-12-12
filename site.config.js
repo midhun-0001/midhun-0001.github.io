@@ -153,6 +153,11 @@ window.SITE = {
   /* chapter 07's longboard video. To use your own: name it video.mp4 (landscape works best),
      put it in photos/07-skateboarding/ and run update-photos.bat.
      Now: a free stand-in clip from Wikimedia Commons (Leitz Cine Wetzlar, trimmed, sound removed). */
+  // a YouTube video for this chapter instead (the id from its link: youtube.com/shorts/<id>).
+  // Used unless photos/07-skateboarding/ has your own video.mp4. Leave '' to use the clip below.
+  longboardYouTube: 'm_x_viwBBLs',
+  longboardYouTubeCredit: 'Video: Ambroise Trt · YouTube',
+  longboardYouTubeTag: 'Downhill cam',
   longboardVideo: 'media/stock/longboard-ride.mp4',
   longboardVideoSmall: 'media/stock/longboard-ride-m.mp4',
   longboardPoster: 'media/stock/longboard-ride.jpg',
