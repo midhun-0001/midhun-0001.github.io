@@ -899,3 +899,30 @@ html.has-cursor .intro-date { cursor: none; }
   .scroll-cue i::after { animation-name: cue-s; }
 }
 @keyframes cue-s { from { transform: translateY(-14px); } to { transform: translateY(22px); } }
+/* the scroll hint's line is a meteor: a bright head with a fading tail streaks down, flashes, and is gone */
+.scroll-cue i { width: 1px; height: 64px; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--ink) 10%, transparent) 30%, color-mix(in srgb, var(--ink) 10%, transparent) 70%, transparent); overflow: visible; }
+.scroll-cue i::after {
+  top: 0; left: -1px; width: 3px; height: 26px; border-radius: 0 0 2px 2px;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--accent) 55%, transparent) 70%, #fff);
+  filter: drop-shadow(0 0 3px var(--accent)) drop-shadow(0 2px 6px var(--accent));
+  opacity: 0; animation: meteor 2.6s cubic-bezier(.55, 0, .9, .5) infinite;
+}
+@keyframes meteor {
+  0% { transform: translateY(-26px) scaleY(.4); opacity: 0; }
+  12% { opacity: 1; }
+  62% { transform: translateY(46px) scaleY(1.15); opacity: 1; }
+  66% { transform: translateY(50px) scaleY(.2); opacity: 1; filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px var(--accent)); }
+  74%, 100% { transform: translateY(52px) scaleY(.1); opacity: 0; }
+}
+@media (max-width: 720px) {
+  .scroll-cue i { height: 40px; }
+  .scroll-cue i::after { height: 18px; animation-name: meteor-s; }
+}
+@keyframes meteor-s {
+  0% { transform: translateY(-18px) scaleY(.4); opacity: 0; }
+  12% { opacity: 1; }
+  62% { transform: translateY(26px) scaleY(1.15); opacity: 1; }
+  66% { transform: translateY(30px) scaleY(.2); opacity: 1; filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px var(--accent)); }
+  74%, 100% { transform: translateY(32px) scaleY(.1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .scroll-cue i::after { animation: none; opacity: .8; transform: translateY(20px); } }
