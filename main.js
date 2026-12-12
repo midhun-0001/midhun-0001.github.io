@@ -162,6 +162,9 @@
   if (S.email) {
     $('#ft-mail').replaceWith(h('a', { class: 'ft-mail', id: 'ft-mail', href: `mailto:${S.email}?subject=${encodeURIComponent('Hello Midhun')}` }, S.email, h('span', { 'aria-hidden': 'true' }, '→')));
   }
+  if (S.workEmail) {
+    $('#ft-mail').after(h('a', { class: 'ft-work mono', href: `mailto:${S.workEmail}` }, h('small', {}, 'Work'), S.workEmail));
+  }
   [['LinkedIn', S.linkedin], ['VyomIC', S.company], ['GitHub', S.github], ...(S.instagram || []).map((i) => [i.name, i.url]), ['Resume', S.resume]]
     .filter(([, u]) => real(u))
     .forEach(([label, url]) => $('#ft-links').append(

@@ -5,7 +5,8 @@
    A chapter folder with photos replaces that chapter's stand-ins below.
    ========================================================================== */
 window.SITE = {
-  email: 'midhun.24meb@licet.ac.in',
+  email: 'midhun.7112k@gmail.com',        // personal: the big address in the footer
+  workEmail: 'midhun@vyomic.space',       // work: the smaller line under it
   linkedin: 'https://www.linkedin.com/in/midhun-c137',
   company: 'https://www.vyomic.space',
   github: '',           // full URL

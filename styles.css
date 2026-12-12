@@ -879,3 +879,7 @@ html.has-cursor .intro-date { cursor: none; }
 @media (prefers-reduced-motion: reduce) { .hud-box, .hud-card, .hud-wire { transition: none; } .ga-hud.scan .hud-tag { animation: none; } }
 .hud-box.tag-up > .hud-tag { top: auto; bottom: calc(100% + 8px); }
 .hud-sub.tag-in > .hud-tag { bottom: auto; top: 0; }
+/* the work address, a quieter line under the personal one */
+.ft-work { display: inline-flex; align-items: baseline; gap: 10px; margin-top: -6px; font-size: 12.5px; color: var(--ink-2); text-decoration: none; transition: color .3s; }
+.ft-work small { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.ft-work:hover { color: var(--ink); }
