@@ -926,3 +926,8 @@ html.has-cursor .intro-date { cursor: none; }
   74%, 100% { transform: translateY(32px) scaleY(.1); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .scroll-cue i::after { animation: none; opacity: .8; transform: translateY(20px); } }
+/* phones: the photo backdrop is pre-shrunk instead of blurred live (see shrinkBg in main.js) */
+@media (max-width: 720px), (pointer: coarse) {
+  .ga-pic .ga-bg { filter: brightness(.45) saturate(1.2); image-rendering: auto; }
+}
+@media (max-width: 720px), (pointer: coarse) { .ga-pic .ga-bg:not([src^="data:"]) { opacity: 0; } }

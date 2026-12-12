@@ -371,6 +371,20 @@
       }, wait);
     });
   }
+  // phones: a CSS blur over a whole photo is one of the heaviest things to draw, so the backdrop
+  // is the photo shrunk to 16 px and stretched back up, which reads as a blur for free
+  const tinyBg = new Map();
+  function shrinkBg(img, key) {
+    if (tinyBg.has(key)) return;
+    const make = () => {
+      try {
+        const c = document.createElement('canvas'), w = 16, hh = Math.max(1, Math.round(16 * img.naturalHeight / (img.naturalWidth || 1)));
+        c.width = w; c.height = hh; c.getContext('2d').drawImage(img, 0, 0, w, hh);
+        const url = c.toDataURL('image/png'); tinyBg.set(key, url); img.src = url;
+      } catch (e) { /* keep the image as it is */ }
+    };
+    if (img.complete && img.naturalWidth) make(); else img.addEventListener('load', make, { once: true });
+  }
   function showItem(i) {
     const n = gItems.length;
     gDir = i < gi ? -1 : 1;
@@ -379,7 +393,8 @@
     let el;
     if (it.diagram) el = svg(DIAGRAMS[it.diagram]);
     else if (isVideo(it.src)) el = h('video', { src: it.src, controls: '', playsinline: '', preload: 'metadata', 'aria-label': it.alt || '' });
-    else el = h('div', { class: 'ga-pic' }, h('img', { class: 'ga-bg', src: it.thumb || it.src, alt: '' }), h('img', { class: 'ga-fg', src: (lite && it.mid) || it.src, alt: it.alt || '' }));
+    else el = h('div', { class: 'ga-pic' }, h('img', { class: 'ga-bg', src: (lite && tinyBg.get(it.thumb || it.src)) || it.thumb || it.src, alt: '' }), h('img', { class: 'ga-fg', src: (lite && it.mid) || it.src, alt: it.alt || '' }));
+    if (lite) shrinkBg($('.ga-bg', el), it.thumb || it.src);
     el.style.setProperty('--dir', gDir);
     // swap only once the new photo is decoded, laid over the old one: no black flash between photos
     const token = ++gToken;
@@ -1050,6 +1065,7 @@
   let lastDraw = 0;
   function frame(now) {
     if (lite && now - lastDraw < 31) { requestAnimationFrame(frame); return; } // phones: 30 fps is plenty, and halves the work
+    if (root.classList.contains('panel-open')) { requestAnimationFrame(frame); return; } // a panel covers the scene: hold the last frame
     lastDraw = now;
     const t = reduce ? 0 : now / 1000;
     const raw = Math.min(0.5, (now - lastT) / 1000 || 0);
