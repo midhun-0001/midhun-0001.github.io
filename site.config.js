@@ -9,7 +9,7 @@ window.SITE = {
   workEmail: 'midhun@vyomic.space',       // work: the smaller line under it
   linkedin: 'https://www.linkedin.com/in/midhun-c137',
   company: 'https://www.vyomic.space',
-  github: '',           // full URL
+  github: 'https://github.com/midhun-0001',
   instagram: [
     // each account gets its own tab in the Creative chapter's "Latest" box once it has one of:
     //   feed:  a JSON feed URL (behold.so: connect the account, create a feed, copy its "JSON feed" URL)

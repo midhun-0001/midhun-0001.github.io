@@ -889,3 +889,13 @@ html.has-cursor .intro-date { cursor: none; }
   .pill { background: color-mix(in srgb, #141312 82%, transparent); }
   .glass { background: #141312f5; }
 }
+/* the scroll hint: quiet on computers, quieter on phones (it was hidden there) */
+.scroll-cue:not(.off) { opacity: .7; }
+@media (max-width: 720px) {
+  .scroll-cue { display: flex !important; bottom: 14px; gap: 6px; }
+  .scroll-cue:not(.off) { opacity: .5; }
+  .scroll-cue span { font-size: 9px; letter-spacing: .14em; }
+  .scroll-cue i { height: 22px; }
+  .scroll-cue i::after { animation-name: cue-s; }
+}
+@keyframes cue-s { from { transform: translateY(-14px); } to { transform: translateY(22px); } }
