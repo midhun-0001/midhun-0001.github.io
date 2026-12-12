@@ -8,6 +8,8 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // phones and touch screens get a lighter site: a smaller canvas at 30 fps, no pixel effects, no tracking model
+  const lite = matchMedia('(max-width: 720px), (pointer: coarse)').matches;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const smooth = (t) => t * t * (3 - 2 * t);
@@ -243,7 +245,7 @@
   // a photo "develops": coarse pixels, finer, finer, then the real thing
   function develop(pic) {
     const fg = $('.ga-fg', pic);
-    if (!fg || reduce) return;
+    if (!fg || reduce || lite) return;
     const r = containRect(fg, pic);
     const cv = h('canvas', { class: 'ga-dither', 'aria-hidden': 'true' });
     Object.assign(cv.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
@@ -286,7 +288,7 @@
   const seen = new Map(); // src -> detections, so a photo is only analysed once
   // the detector reads a fresh, unscaled copy of the photo: the one on the page is stretched to the frame
   const raw = (src) => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
-  const detect = (src) => seen.has(src) ? Promise.resolve(seen.get(src))
+  const detect = (src) => lite ? Promise.resolve([]) : seen.has(src) ? Promise.resolve(seen.get(src))
     : Promise.all([loadDetector(), raw(src)]).then(([m, im]) => m ? m.detect(im, 6, 0.35).then((d) => d.map((x) => ({ ...x, nw: im.naturalWidth, nh: im.naturalHeight }))) : [])
       .catch(() => []).then((d) => { seen.set(src, d); return d; });
   const GUESSES = ['person', 'bird', 'kite', 'bicycle', 'umbrella', 'cat', 'clock', 'airplane', 'motorcycle', 'tv', 'book', 'cell phone', 'chair', 'potted plant', 'dog', 'car', 'vase', 'laptop'];
@@ -336,7 +338,7 @@
     const started = performance.now();
     detect(it.src).then((found) => {
       if (!alive()) return;
-      const wait = Math.max(0, (reduce ? 0 : 1400) - (performance.now() - started)); // always search for a moment
+      const wait = Math.max(0, (reduce ? 0 : lite ? 700 : 1400) - (performance.now() - started)); // always search for a moment
       setTimeout(() => {
         if (!alive()) return;
         clearInterval(roamer);
@@ -351,13 +353,13 @@
         crowd = boxes.length > 1;
         if (best) put(best.x, best.y, best.w, best.h); else centre();
         let k = 0;
-        const guesses = reduce ? 0 : 4;
+        const guesses = reduce || lite ? 0 : 4;
         const flick = () => {
           if (!alive()) return;
           if (k++ < guesses) { label(`${pick(GUESSES)}? ${10 + Math.floor(Math.random() * 50)}%`); obj.textContent = 'OBJECT: MATCHING…'; setTimeout(flick, 130); return; }
           // 3. locked
           label(final);
-          obj.textContent = best ? `OBJECT: ${best.cls.toUpperCase()} · ${best.p}%` : 'OBJECT: NO MATCH';
+          obj.textContent = best ? `OBJECT: ${best.cls.toUpperCase()} · ${best.p}%` : lite ? 'OBJECT: SUBJECT' : 'OBJECT: NO MATCH';
           hud.classList.remove('scan'); void hud.offsetWidth; hud.classList.add('lock');
           boxes.slice(1, 4).forEach((b, q) => {
             const sub = h('div', { class: 'hud-box hud-sub' + (b.y < 22 ? ' tag-in' : '') }, h('b', { class: 'hud-tag' }, `${b.cls} · ${b.p}%`.toUpperCase()));
@@ -377,7 +379,7 @@
     let el;
     if (it.diagram) el = svg(DIAGRAMS[it.diagram]);
     else if (isVideo(it.src)) el = h('video', { src: it.src, controls: '', playsinline: '', preload: 'metadata', 'aria-label': it.alt || '' });
-    else el = h('div', { class: 'ga-pic' }, h('img', { class: 'ga-bg', src: it.thumb || it.src, alt: '' }), h('img', { class: 'ga-fg', src: it.src, alt: it.alt || '' }));
+    else el = h('div', { class: 'ga-pic' }, h('img', { class: 'ga-bg', src: it.thumb || it.src, alt: '' }), h('img', { class: 'ga-fg', src: (lite && it.mid) || it.src, alt: it.alt || '' }));
     el.style.setProperty('--dir', gDir);
     // swap only once the new photo is decoded, laid over the old one: no black flash between photos
     const token = ++gToken;
@@ -399,7 +401,7 @@
     if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
     // warm the next photo so the carousel never waits
     const nx = gItems[(gi + 1) % n];
-    if (nx && nx.src && !isVideo(nx.src)) new Image().src = nx.src;
+    if (nx && nx.src && !isVideo(nx.src)) new Image().src = (lite && nx.mid) || nx.src;
   }
   function openGallery(kick, title, items) {
     if (!items.length) return;
@@ -816,10 +818,10 @@
   const OWNV = (window.PHOTOS || {}).videos || {};
   const tankClip = OWNV.aquarium
     ? makeClip($('#tank'), $('#tank-vid'), $('#tank-credit'), OWNV.aquarium, '', '', null)
-    : makeClip($('#tank'), $('#tank-vid'), $('#tank-credit'), S.aquariumVideo, S.aquariumPoster, S.aquariumCredit, TRACKS.tank);
+    : makeClip($('#tank'), $('#tank-vid'), $('#tank-credit'), (lite && S.aquariumVideoSmall) || S.aquariumVideo, S.aquariumPoster, S.aquariumCredit, TRACKS.tank);
   const rideClip = OWNV.longboard
     ? makeClip($('#ride'), $('#ride-vid'), $('#ride-credit'), OWNV.longboard, '', '', null)
-    : makeClip($('#ride'), $('#ride-vid'), $('#ride-credit'), S.longboardVideo, S.longboardPoster, S.longboardCredit, TRACKS.ride);
+    : makeClip($('#ride'), $('#ride-vid'), $('#ride-credit'), (lite && S.longboardVideoSmall) || S.longboardVideo, S.longboardPoster, S.longboardCredit, TRACKS.ride);
   let tankOk = tankClip.ok;
   const tankFrame = (wt) => { tankClip.frame(wt); tankOk = tankClip.ok; };
 
@@ -827,7 +829,7 @@
   const cv = $('#gl'), ctx = cv.getContext('2d');
   let W = 0, H = 0, DPR = 1;
   function resize() {
-    DPR = Math.min(devicePixelRatio || 1, 1.75);
+    DPR = Math.min(devicePixelRatio || 1, lite ? 1.25 : 1.75);
     W = innerWidth; H = innerHeight;
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -1045,7 +1047,10 @@
   const LIGHT = norm({ x: -0.55, y: 0.45, z: 0.7 });
   let lastT = 0;
 
+  let lastDraw = 0;
   function frame(now) {
+    if (lite && now - lastDraw < 31) { requestAnimationFrame(frame); return; } // phones: 30 fps is plenty, and halves the work
+    lastDraw = now;
     const t = reduce ? 0 : now / 1000;
     const raw = Math.min(0.5, (now - lastT) / 1000 || 0);
     const dt = reduce ? 0 : Math.min(0.05, raw);
@@ -1615,7 +1620,7 @@
        LinkedIn: feeds.linkedinEmbed (a widget's embed code) or feeds.linkedinFeed (a JSON Feed URL)
        each Instagram account (S.instagram[]): its embed (widget code) or feed (a JSON feed URL, e.g. Behold),
        or at least its url, which shows a small profile card. */
-  (function feeds() {
+  function feeds() {
     const F = S.feeds || {};
     const box = $('#feed');
     if (!box) return;
@@ -1749,7 +1754,12 @@
       const n = shown[(k + (e.key === 'ArrowRight' ? 1 : shown.length - 1)) % shown.length];
       select(n); n.tab.focus();
     });
-  })();
+  }
+  // the feed widgets are the heaviest thing on the page: start them only on the way to the Creative chapter
+  const feedsSoon = () => { if (scrollY / (innerHeight || 1) > CH.creative - 4.5) { removeEventListener('scroll', feedsSoon); feeds(); } };
+  addEventListener('scroll', feedsSoon, { passive: true });
+  feedsSoon();
+
 
   /* ---------- phones: lift each chapter off the bottom edge, as far as its height allows ---------- */
   const LIFT = 48, TOP_MIN = 76;

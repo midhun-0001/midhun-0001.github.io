@@ -146,6 +146,7 @@ window.SITE = {
   /* chapter 08's tank video. To use your own: name it video.mp4 (portrait works best),
      put it in photos/08-aquarium-fish/ and run update-photos.bat. Now: a free stand-in clip from Wikimedia Commons. */
   aquariumVideo: 'media/stock/betta-tank.mp4',
+  aquariumVideoSmall: 'media/stock/betta-tank-m.mp4',   // phones: 640 px, a fifth of the size
   aquariumPoster: 'media/stock/betta-tank.jpg',
   aquariumCredit: 'Stand-in footage: FalkinsOG · CC BY-SA 4.0',
 
@@ -153,6 +154,7 @@ window.SITE = {
      put it in photos/07-skateboarding/ and run update-photos.bat.
      Now: a free stand-in clip from Wikimedia Commons (Leitz Cine Wetzlar, trimmed, sound removed). */
   longboardVideo: 'media/stock/longboard-ride.mp4',
+  longboardVideoSmall: 'media/stock/longboard-ride-m.mp4',
   longboardPoster: 'media/stock/longboard-ride.jpg',
   longboardCredit: 'Stand-in footage: Leitz Cine Wetzlar · CC BY 3.0',
 

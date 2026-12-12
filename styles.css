@@ -883,3 +883,9 @@ html.has-cursor .intro-date { cursor: none; }
 .ft-work { display: inline-flex; align-items: baseline; gap: 10px; margin-top: -6px; font-size: 12.5px; color: var(--ink-2); text-decoration: none; transition: color .3s; }
 .ft-work small { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 .ft-work:hover { color: var(--ink); }
+/* phones: blur behind glass is one of the costliest things to scroll over; solid tints instead */
+@media (max-width: 720px), (pointer: coarse) {
+  .pill, .glass, .toast, .tank-tag, .hud-card { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .pill { background: color-mix(in srgb, #141312 82%, transparent); }
+  .glass { background: #141312f5; }
+}
