@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en" class="gate">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Midhun K. — Operations · Space technology</title>
+  <meta name="description" content="Midhun K. — operations in satellite and space technology: satellite operations, ground infrastructure, ITU filings and LEO-PNT research, after leading 5+ drone light shows." />
+  <meta name="theme-color" content="#000000" />
+  <meta property="og:title" content="Midhun K. — Operations · Space technology" />
+  <meta property="og:description" content="Satellite operations, ground infrastructure and ITU filings. One engineer, many orbits." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://midhun-0001.github.io/" />
+  <link rel="canonical" href="https://midhun-0001.github.io/" />
+  <meta property="og:image" content="https://midhun-0001.github.io/share.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="From drones to satellites. Midhun K., operations in space technology." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="favicon.svg?v=4" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300..600&family=Mrs+Saint+Delafield&family=IM+Fell+English:ital@1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=127" />
+</head>
+<body>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <!-- chapter 07: real longboard footage. Video set in site.config.js (longboardVideo) -->
+  <div class="tank ride" id="ride" aria-hidden="true">
+    <div class="tank-glass">
+      <video id="ride-vid" muted loop playsinline preload="none"></video>
+      <span class="tank-tag mono"><i></i>Board cam · stand-in</span>
+    </div>
+    <p class="tank-credit mono" id="ride-credit"></p>
+  </div>
+  <!-- chapter 09: a real planted tank. Video set in site.config.js (aquariumVideo) -->
+  <div class="tank" id="tank" aria-hidden="true">
+    <div class="tank-glass">
+      <video id="tank-vid" muted loop playsinline preload="none"></video>
+      <span class="tank-tag mono"><i></i>Tank cam · live-ish</span>
+    </div>
+    <p class="tank-credit mono" id="tank-credit"></p>
+  </div>
+  <div id="scroll" aria-hidden="true"></div>
+
+  <footer class="footer" id="footer">
+    <div class="ft-bar">
+      <div class="ft-l">
+        <p class="ft-kick mono"><span class="ft-dot" aria-hidden="true"></span>Operations · Space technology · 2026</p>
+        <h2 class="ft-title">Let’s talk <em>space systems.</em></h2>
+      </div>
+      <div class="ft-r">
+        <!-- filled from site.config.js: the email once confirmed -->
+        <span class="ft-mail" id="ft-mail">Email address coming soon</span>
+        <nav class="ft-links mono" id="ft-links" aria-label="Elsewhere">
+          <button type="button" data-open="projects">Projects</button>
+          <button type="button" data-open="notes">Notes</button>
+        </nav>
+      </div>
+      <div class="ft-base mono">
+        <span>© 2026 Midhun K. · <a href="credits.html">Photo credits</a></span>
+        <span class="ft-made" data-tip="Built by Claude, directed by Midhun.">Yes, you guessed it: made by Claude. Still demands skill.</span>
+        <button type="button" class="ft-again mono" data-jump="0">Begin again ↑</button>
+      </div>
+    </div>
+  </footer>
+
+  <main id="ui">
+    <header class="top">
+      <a class="mark" href="#" data-jump="0" aria-label="Midhun K. — back to start">
+        <span class="mark-word">mid</span>
+      </a>
+      <div class="counter mono" aria-live="polite"><span id="count-now">00</span><span class="counter-sep">/</span><span id="count-all">12</span></div>
+      <div class="top-r">
+        <button type="button" class="notes-btn mono" data-open="notes">Notes</button>
+        <button type="button" class="index-btn mono" id="index-btn" aria-expanded="false" aria-controls="index">Index</button>
+      </div>
+    </header>
+
+    <section class="intro" id="intro">
+      <p class="intro-kicker mono">Operations Executive · Mechanical Engineer · Polymath in progress<span class="intro-date" tabindex="0" aria-label="Born 7 November" data-tip="7 November. Written backwards, the way Leonardo kept his notebooks.">07·11</span></p>
+      <h1 class="intro-title">From drones to <em>satellites.</em></h1>
+      <p class="intro-sub">Building things that fly. Now teaching them to orbit.</p>
+      <p class="intro-now mono"><i aria-hidden="true"></i>Current mission: trying to make satellites behave · <a href="https://www.vyomic.space" target="_blank" rel="noopener">VyomIC</a></p>
+    </section>
+
+    <!-- chapters: all in the page; the scroll shows one at a time -->
+    <div class="chapters" id="chapters">
+      <section class="chapter" data-title="About">
+        <div class="ch-meta mono"><span class="ch-num">01</span><span class="ch-rule"></span><span>About</span></div>
+        <h2 class="ch-title">Engineer by degree. Problem-solver by profession.</h2>
+        <p class="ch-line">A mechanical engineer from Loyola-ICAM (LICET), Chennai. He started in drone operations, then moved into satellites and space technology, and likes seeing how the whole system fits.</p>
+        <dl class="ch-stats">
+          <div><dt>2023</dt><dd>Intern, Greater Chennai Corporation<small class="ch-learnt">Learnt to work with people far more senior and experienced.</small></dd></div>
+          <div><dt>2024</dt><dd>Sales Engineer at Skill-Lync, then Operations Executive at AeroDome Technologies<small class="ch-learnt">Learnt to talk to all kinds of people, and how a company really works.</small></dd></div>
+          <div><dt>2025</dt><dd>Operations Executive at VyomIC, Bengaluru<small class="ch-learnt">Where most of the rest came from. Still learning.</small></dd></div>
+        </dl>
+        <p class="ch-quip">“Some people find their calling. I found a vendor follow-up.”<small class="mono">Professional problem collector, by circumstance</small></p>
+      </section>
+      <section class="chapter" data-title="Drone shows">
+        <div class="ch-meta mono"><span class="ch-num">02</span><span class="ch-rule"></span><span>AeroDome Technologies · Jul 2024 – Nov 2025</span></div>
+        <h2 class="ch-title">5+ drone light shows.</h2>
+        <p class="ch-line">He led large-scale drone light shows, running the operations, vendors and logistics, and drove R&amp;D and choreography for next-gen swarm shows.</p>
+        <dl class="ch-stats">
+          <div><dt>0</dt><dd>Safety incidents across the shows</dd></div>
+          <div><dt data-tip="Yes, all of them needed charging." data-click="Battery check. Battery check. Battery check.">50+</dt><dd>Drones in the custom packaging and SOPs he built</dd></div>
+          <div><dt>6-inch</dt><dd>A bespoke UAV arm, for faster assembly and deployment</dd></div>
+        </dl>
+        <p class="ch-quip">“Making 50+ flying objects cooperate. Still can’t coordinate a group dinner.”</p>
+      </section>
+      <section class="chapter" data-title="VyomIC">
+        <div class="ch-meta mono"><span class="ch-num">03</span><span class="ch-rule"></span><span>Since November 2025 · Bengaluru</span></div>
+        <h2 class="ch-title">Operations at VyomIC.</h2>
+        <p class="ch-line">VyomIC, part of AeroDome Technologies, is building India’s first LEO-based PNT constellation, to advance India’s capabilities in precise satellite navigation. He is its Operations Executive.</p>
+        <p class="ch-quip">“Previously managing drones. Now managing my expectations of orbital mechanics.”<small class="mono">Current status: building things that have to work in low Earth orbit. No pressure.</small></p>
+        <p class="launch-live mono" id="launch-live">Checking the launch manifest…</p>
+        <a class="pill-link" href="https://www.vyomic.space" target="_blank" rel="noopener"><span class="pill">vyomic.space</span><span class="pill pill-go" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      </section>
+      <section class="chapter" data-title="At work">
+        <div class="ch-meta mono"><span class="ch-num">04</span><span class="ch-rule"></span><span>At work · VyomIC</span></div>
+        <h2 class="ch-title">What he does at work.</h2>
+        <p class="ch-line">He looks after operations as a whole. Right now that means building a new facility, supporting the ITU filings and taking on whatever else the programme needs. He owns all of it.</p>
+        <p class="ch-quip">“Getting a satellite into orbit is hard. Getting its paperwork in order is a different orbit.”<small class="mono">Eleven projects. Several spreadsheets. An unreasonable number of follow-ups.</small></p>
+        <button type="button" class="pill-link" data-open="projects"><span class="pill">All eleven projects</span><span class="pill pill-go" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      </section>
+      <section class="chapter" data-title="Interests">
+        <div class="ch-meta mono"><span class="ch-num">05</span><span class="ch-rule"></span><span>Interests</span></div>
+        <h2 class="ch-title">What he finds interesting.</h2>
+        <p class="ch-line">He wants to know how a satellite really works: how its payload and subsystems are configured, how its signal is structured and how a mission is run. Now and then that means interrupting a colleague to ask one more question.</p>
+        <p class="ch-quip">“Every answer comes with two new questions.”<small class="mono">Curiosity: always on</small></p>
+      </section>
+      <section class="chapter" data-title="Bike riding">
+        <div class="ch-meta mono"><span class="ch-num">06</span><span class="ch-rule"></span><span>Side quest 1/7 · Rides</span></div>
+        <h2 class="ch-title">Bike riding.</h2>
+        <p class="ch-line">Off the clock he rides a KTM 250 Duke Gen 3, the third generation of KTM’s quarter-litre street bike: light, quick to turn and happiest on an open road.</p>
+        <dl class="ch-stats">
+          <div><dt>249 cc</dt><dd>Single-cylinder engine</dd></div>
+          <div><dt>31 PS</dt><dd>Peak power, at 9,250 rpm</dd></div>
+          <div><dt>25 Nm</dt><dd>Peak torque, at 7,250 rpm</dd></div>
+        </dl>
+        <p class="ch-quip">“Because not everything needs a launch vehicle.”<small class="mono">Ground transportation department</small></p>
+      </section>
+      <section class="chapter" data-title="Skateboarding">
+        <div class="ch-meta mono"><span class="ch-num">07</span><span class="ch-rule"></span><span>Side quest 2/7 · Skateboarding</span></div>
+        <h2 class="ch-title">Skateboarding, the long way.</h2>
+        <p class="ch-line">Off the bike, he rides a longboard: a longer, wider skateboard with bigger, softer wheels, made for cruising and carving down roads rather than doing tricks.</p>
+        <p class="ch-quip">“Same thrill as the Duke. Worse brakes.”<small class="mono">Braking system: shoes</small></p>
+      </section>
+      <section class="chapter" data-title="Aquarium">
+        <div class="ch-meta mono"><span class="ch-num">08</span><span class="ch-rule"></span><span>Side quest 3/7 · Fish keeping</span></div>
+        <h2 class="ch-title">A tank that runs itself.</h2>
+        <p class="ch-line">Almost eight years of natural planted tanks, set up the Walstad way: soil, live plants and very little equipment. The tank finds its own balance.</p>
+        <p class="ch-quip">“Basically a satellite, but wetter.”<small class="mono">Eight years in. Still the calmest system I run</small></p>
+      </section>
+      <section class="chapter" data-title="Drawing">
+        <div class="ch-meta mono"><span class="ch-num">09</span><span class="ch-rule"></span><span>Side quest 4/7 · Sketching</span></div>
+        <h2 class="ch-title">Portraits, by hand.</h2>
+        <p class="ch-line">He sketches portraits, one line at a time.</p>
+        <p class="ch-quip">“Sometimes I make things in SolidWorks. Sometimes I use an actual pencil.”<small class="mono">No undo button. Character development</small></p>
+      </section>
+      <section class="chapter" data-title="Card magic">
+        <div class="ch-meta mono"><span class="ch-num">10</span><span class="ch-rule"></span><span>Side quest 5/7 · Card magic</span></div>
+        <h2 class="ch-title">Card magic.</h2>
+        <p class="ch-line">He practises card magic: sleight of hand with one deck.</p>
+        <p class="ch-quip">“I work with satellites, but making a card disappear is still impressive.”<small class="mono keep">First rule of card magic: you don’t talk about card magic.</small></p>
+        <p class="mk-sys mono" id="mk-sys">Analysing your thoughts…</p>
+        <p class="mk-line" id="mk-line"><span class="mk-ask">Think of a card. Any card. Now keep scrolling…</span><span class="mk-got">You were thinking of the ace of spades. <b>♠</b> Weren’t you?</span></p>
+      </section>
+      <section class="chapter" data-title="Creative">
+        <div class="ch-meta mono"><span class="ch-num">11</span><span class="ch-rule"></span><span>Side quest 6/7 · Film</span></div>
+        <h2 class="ch-title">Off duty, still building.</h2>
+        <p class="ch-line">He films on a DJI Osmo Action 5 Pro and grades his own edits. He also reads and travels.</p>
+        <dl class="ch-stats">
+          <div><dt data-tip="No magic. Just reps. Surpassing limits, daily.">mid fit</dt><dd>Fitness on Instagram, in Tamil and English. No magic, just reps.</dd></div>
+          <div><dt>mid sidequests</dt><dd>His second Instagram channel</dd></div>
+        </dl>
+        <div class="feed" id="feed" hidden></div>
+        <p class="ch-quip">“Shoot in 4K. Spend three hours colour grading. Upload in 1080p.”<small class="mono">The creative workflow is a mystery</small></p>
+      </section>
+      <section class="chapter" data-title="Photography">
+        <div class="ch-meta mono"><span class="ch-num">12</span><span class="ch-rule"></span><span>Side quest 7/7 · Photography</span></div>
+        <h2 class="ch-title">Photographs, too.</h2>
+        <p class="ch-line">Between the edits he shoots stills: waiting for the light, then taking one more frame to be sure.</p>
+        <p class="ch-quip">“Two hundred photos taken. One posted. The other 199 are ‘for reference’.”<small class="mono">Golden hour is a scheduling constraint</small></p>      </section>
+    </div>
+
+    <section class="finale" id="finale">
+      <p class="finale-kicker mono" id="finale-kick">Main mission complete · Side quests 0/7</p>
+      <h2 class="finale-title">One engineer. <em>Many orbits.</em></h2>
+      <p class="finale-line">From drone swarms to satellite constellations. Still figuring things out, one system at a time.</p>
+      <p class="finale-thanks">Thanks for making it this far. You clearly have good scrolling skills.</p>
+      <p class="finale-end mono">End of transmission · Until the next mission.</p>
+    </section>
+
+    <nav class="rail" id="rail" aria-label="Chapters"></nav>
+
+    <div class="scroll-cue mono" id="cue"><span>Scroll to establish contact</span><i></i></div>
+
+    <div class="telemetry mono" id="telemetry">
+      <div class="tm-head"><span class="tm-dot" aria-hidden="true"></span><span>Mission status</span><span class="tm-on">Online</span></div>
+      <div><span class="k">Chapter</span><span id="tm-ch">00 · Start</span><span class="bar" aria-hidden="true"><i id="tm-bar"></i></span></div>
+      <div><span class="k">ISS tracking</span><span id="tm-iss" data-tip="Still closer to Earth than your deadlines.">Acquiring signal…</span></div>
+      <div><span class="k">Space weather</span><span id="tm-sw" data-tip="Planetary Kp index, NOAA SWPC. Storms disturb the ionosphere, and GNSS with it.">Checking the Sun…</span></div>
+      <div><span class="k">Brain activity</span><span data-tip="Tried shadow clones. Still 37 tabs.">37 tabs open</span></div>
+      <div><span class="k">Coffee level</span><span>Insufficient data</span></div>
+      <div><span class="k">Chakra</span><span data-tip="Believe it.">Low. Ramen required.</span></div>
+      <div><span class="k">Side quests</span><span id="tm-sq">0/7 found</span></div>
+      <div><span class="k">UTC</span><span id="tm-utc" data-click="Time is relative. Deadlines aren’t.">--:--:--</span></div>
+      <div class="tm-foot"><span>All systems nominally operational*</span></div>
+      <div class="tm-foot tm-note"><span>*Definition of nominal may vary by deadline.</span></div>
+    </div>
+
+    <nav class="index" id="index" aria-label="Index">
+      <ol id="index-list"></ol>
+    </nav>
+  </main>
+
+  <!-- projects and notes: glass panels -->
+  <dialog class="panel" id="projects" aria-labelledby="pj-title">
+    <article class="glass">
+      <header class="gl-head">
+        <p class="mono gl-kick">06 · Projects</p>
+        <h3 class="gl-title" id="pj-title">Eleven projects, space and ground.</h3>
+        <button type="button" class="gl-close" data-close aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+      </header>
+      <ol class="list" id="project-list"></ol>
+    </article>
+  </dialog>
+
+  <dialog class="panel" id="notes" aria-labelledby="nt-title">
+    <article class="glass">
+      <header class="gl-head">
+        <p class="mono gl-kick">Notes</p>
+        <h3 class="gl-title" id="nt-title">What he is learning and researching.</h3>
+        <button type="button" class="gl-close" data-close aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+      </header>
+      <div class="nt-tools">
+        <label class="mono" for="note-q">Search the notes</label>
+        <input id="note-q" type="search" autocomplete="off" placeholder="LEO-PNT, ITU, GNSS…" />
+        <div class="nt-filters" id="note-filters" role="group" aria-label="Filter by type"></div>
+      </div>
+      <ol class="list" id="note-list"></ol>
+      <p class="nt-empty mono" id="note-empty" hidden></p>
+    </article>
+  </dialog>
+
+  <dialog class="panel panel--gallery" id="gallery" aria-labelledby="ga-title">
+    <article class="glass glass--wide">
+      <header class="gl-head">
+        <p class="mono gl-kick" id="ga-kick"></p>
+        <h3 class="gl-title" id="ga-title"></h3>
+        <button type="button" class="gl-close" data-close aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+      </header>
+      <div class="ga-stage" id="ga-stage"></div>
+      <footer class="ga-foot">
+        <p class="mono ga-credit" id="ga-credit"></p>
+        <span class="mono ga-count" id="ga-count" aria-live="polite"></span>
+        <div class="ga-thumbs" id="ga-thumbs"></div>
+        <nav class="ga-nav" aria-label="Media"><button type="button" id="ga-prev" aria-label="Previous">←</button><button type="button" id="ga-next" aria-label="Next">→</button></nav>
+      </footer>
+    </article>
+  </dialog>
+
+  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+
+  <div id="cursor" popover="manual" aria-hidden="true"><i class="c-ring"></i><i class="c-dot"></i></div>
+
+  <div id="loader">
+    <div class="loader-inner">
+      <p class="mono loader-k">Looking for the launch button…</p>
+      <div class="loader-bar"><i id="loader-fill"></i></div>
+      <p class="mono loader-p" id="loader-p">000</p>
+    </div>
+  </div>
+
+  <script src="site.config.js?v=127"></script>
+  <script src="photos/photos.js"></script>
+  <script src="main.js?v=127"></script>
+</body>
+</html>
