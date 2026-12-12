@@ -46,6 +46,12 @@ window.PHOTOS = {
       "alt": "Bike riding",
       "thumb": "photos/06-bike-riding/_web/2025-05-04-10.54.15-s.webp",
       "mid": "photos/06-bike-riding/_web/2025-05-04-10.54.15-m.webp"
+    },
+    {
+      "src": "photos/06-bike-riding/_web/2025-05-28-19.55.02.webp",
+      "alt": "Bike riding",
+      "thumb": "photos/06-bike-riding/_web/2025-05-28-19.55.02-s.webp",
+      "mid": "photos/06-bike-riding/_web/2025-05-28-19.55.02-m.webp"
     }
   ],
   "drawings": [
