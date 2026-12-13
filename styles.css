@@ -946,6 +946,6 @@ html.has-cursor .intro-date { cursor: none; }
 /* small phones: chapters too tall for the screen are scaled to fit (fitPhone in main.js) */
 .chapter.fit > * { zoom: var(--fit, 1); }
 
-/* while the (opaque) loading screen is up, the page under it stays invisible: fonts swapping in and the
-   page growing to its full scroll height would otherwise count as layout shifts nobody can see */
-html.gate body > :not(#loader) { visibility: hidden; }
+/* while the (opaque) loading screen is up, the footer stays invisible: before the script sets the page's
+   full scroll height it briefly sits near the top, and its jump down counted as a layout shift */
+html.gate #footer { visibility: hidden; }
