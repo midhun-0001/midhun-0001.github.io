@@ -1764,18 +1764,6 @@
 
     // the sources: { label, link, panel: Promise<Element> }
     const sources = [];
-    if (F.linkedinEmbed) {
-      const e = embed(F.linkedinEmbed);
-      sources.push({ label: 'LinkedIn', link: S.linkedin, el: e.el, ready: e.ready });
-    } else if (F.linkedinFeed) {
-      const el = h('div', { class: 'feed-li' });
-      sources.push({ label: 'LinkedIn', link: S.linkedin, el, ready: getJSON(F.linkedinFeed).then((d) => {
-        const p = norm(d).posts[0];
-        if (!p) throw new Error('no posts');
-        el.append(h('a', { class: 'feed-post', href: p.url, target: '_blank', rel: 'noopener' },
-          h('span', { class: 'feed-text' }, `“${clip(p.text, 140)}”`), h('span', { class: 'feed-when mono' }, ago(p.date))));
-      }) });
-    }
     (S.instagram || []).forEach((acc, k) => {
       const feed = acc.feed || (k === 0 ? F.instagramFeed : '');
       const el = h('div', { class: 'feed-ig' });
@@ -1791,6 +1779,19 @@
       else return;
       sources.push({ label: acc.name, link: acc.url, el, ready, ig: true });
     });
+    // LinkedIn last, after the Instagram accounts
+    if (F.linkedinEmbed) {
+      const e = embed(F.linkedinEmbed);
+      sources.push({ label: 'LinkedIn', link: S.linkedin, el: e.el, ready: e.ready });
+    } else if (F.linkedinFeed) {
+      const el = h('div', { class: 'feed-li' });
+      sources.push({ label: 'LinkedIn', link: S.linkedin, el, ready: getJSON(F.linkedinFeed).then((d) => {
+        const p = norm(d).posts[0];
+        if (!p) throw new Error('no posts');
+        el.append(h('a', { class: 'feed-post', href: p.url, target: '_blank', rel: 'noopener' },
+          h('span', { class: 'feed-text' }, `“${clip(p.text, 140)}”`), h('span', { class: 'feed-when mono' }, ago(p.date))));
+      }) });
+    }
     if (!sources.length) return;
 
     // the tabs
