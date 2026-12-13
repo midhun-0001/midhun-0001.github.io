@@ -130,6 +130,7 @@
       chapters.forEach((ch, i) => ch.classList.toggle('on', i + 1 === st));
       railLinks.forEach((a, i) => a.classList.toggle('on', i + 1 === st));
       indexLinks.forEach((a, i) => a.classList.toggle('on', i === st));
+      wakeStacks(st);
       const n = pad(Math.min(st, N));
       $('#count-now').textContent = n;
       $('#tm-ch').textContent = st === 0 ? '00 · Start' : st > N ? `${pad(N)} · Complete` : `${n} · ${chapters[st - 1].dataset.title}`;
@@ -469,7 +470,7 @@
     const num = pad(idx + 1), name = ch.dataset.title;
     const pics = items.filter((i) => i.src && !isVideo(i.src)).slice(0, 3);
     const b = h('button', { type: 'button', class: 'ch-photos', 'aria-label': `${name}: open ${items.length} ${items.length === 1 ? 'photo' : 'photos'}` },
-      h('span', { class: 'ch-stack', 'aria-hidden': 'true' }, ...pics.map((i) => h('img', { src: i.thumb || i.src, alt: '', loading: 'lazy' }))),
+      h('span', { class: 'ch-stack', 'aria-hidden': 'true' }, ...pics.map((i) => h('img', { 'data-src': i.thumb || i.src, alt: '', decoding: 'async', width: '44', height: '44' }))),
       h('span', { class: 'ch-photos-n' }, `${items.length} ${items.length === 1 ? 'photo' : 'photos'}`), h('i', { 'aria-hidden': 'true' }, '→'));
     b.addEventListener('click', () => openGallery(`${num} · ${name}`, items[0].credit ? `${name}, in pictures` : name, items));
     $$('.ch-stack img', b).forEach((im) => {
@@ -487,6 +488,17 @@
     b.addEventListener('blur', () => swap(false));
     $('.ch-meta', ch).append(b);
   });
+
+  // the photo stacks' thumbnails (and their pixel effect) load only around the chapter on screen,
+  // not all 36 at start-up: the next and previous chapters are ready before they slide in
+  function wakeStacks(st) {
+    for (let k = Math.max(1, st - 1); k <= Math.min(N, st + 1); k++) {
+      const ch = chapters[k - 1];
+      if (!ch) continue;
+      $$('.ch-stack img[data-src]', ch).forEach((im) => { im.src = im.dataset.src; im.removeAttribute('data-src'); });
+    }
+  }
+  wakeStacks(Math.max(0, stage));
 
   // projects list from the config
   const plist = $('#project-list');
@@ -816,7 +828,7 @@
     const c = { ok: false, shown: -1 };
     const vh = src && track ? makeVidHud(el, vid, track) : null;
     if (src) {
-      vid.poster = poster || '';
+      el.dataset.poster = poster || '';
       vid.src = src;
       creditEl.textContent = credit || '';
       c.ok = true;
@@ -824,6 +836,7 @@
     }
     c.frame = (wt) => {
       if (!c.ok) return;
+      if (wt > 0 && el.dataset.poster) { vid.poster = el.dataset.poster; el.dataset.poster = ''; }
       const o = Math.round(smooth(clamp(wt)) * 100) / 100;
       if (o === c.shown) return;
       c.shown = o;
@@ -1107,7 +1120,7 @@
   let lastDraw = 0;
   function frame(now) {
     if (lite && now - lastDraw < 31) { requestAnimationFrame(frame); return; } // phones: 30 fps is plenty, and halves the work
-    if (root.classList.contains('panel-open')) { requestAnimationFrame(frame); return; } // a panel covers the scene: hold the last frame
+    if (root.classList.contains('panel-open') || root.classList.contains('gate')) { requestAnimationFrame(frame); return; } // covered by a panel or the loading screen: nothing to draw
     lastDraw = now;
     const t = reduce ? 0 : now / 1000;
     const raw = Math.min(0.5, (now - lastT) / 1000 || 0);
@@ -1146,6 +1159,8 @@
 
     // stars (rotation only: they sit at infinity)
     const SF = Math.min(W, H) * 1.1;
+    ctx.fillStyle = 'rgb(242,238,231)';
+    const starDim = 1 - wTank * 0.7;
     for (const st of stars) {
       const r = rot(st);
       if (r.z > -1) continue;
@@ -1153,9 +1168,10 @@
       const x = W / 2 + (r.x * SF) / dep, y = H / 2 - (r.y * SF) / dep;
       if (x < 0 || x > W || y < 0 || y > H) continue;
       const tw = reduce ? 1 : 0.75 + 0.25 * Math.sin(t * 1.3 + st.tw);
-      ctx.fillStyle = `rgba(242,238,231,${0.55 * st.m * tw * (1 - wTank * 0.7)})`;
+      ctx.globalAlpha = 0.55 * st.m * tw * starDim;
       ctx.fillRect(x, y, st.m * 1.2, st.m * 1.2);
     }
+    ctx.globalAlpha = 1;
 
     const c = proj({ x: 0, y: 0, z: 0 });
     const R = F / c.dep;
@@ -1703,7 +1719,7 @@
           text: p.prunedCaption || p.caption || p.content_text || p.title || (p.content_html || '').replace(/<[^>]+>/g, ' '),
           date: p.timestamp || p.date_published || p.date || '',
           video: p.mediaType === 'VIDEO' || !!p.isReel,
-        })).filter((p) => p.url),
+        })).map((p) => ({ ...p, img: /^https:\/\//.test(p.img) ? p.img : '' })).filter((p) => /^https:\/\//.test(p.url)), // feed data: https links only
       };
     };
 
@@ -1822,12 +1838,29 @@
   /* ---------- phones: lift each chapter off the bottom edge, as far as its height allows ---------- */
   const LIFT = 48, TOP_MIN = 76;
   const UNDER_VIDEO = { Skateboarding: 0.5, Aquarium: 0.52 }; // the video's height on phones, as a share of the screen
+  // small phones (320 px wide, short screens): a chapter taller than the space it has is scaled down
+  // just enough to fit, instead of running under the header. Each child is zoomed, not the chapter,
+  // so the text keeps the full column width. Never below 62%, so it stays readable.
+  function fitPhone(c, minTop) {
+    c.style.setProperty('--fit', '1');
+    c.classList.toggle('fit', false);
+    for (let k = 0; k < 4; k++) {
+      const r = c.getBoundingClientRect();
+      if (r.top >= minTop - 1) return;
+      const cur = parseFloat(c.style.getPropertyValue('--fit')) || 1;
+      const next = Math.max(0.62, cur * (r.bottom - minTop) / r.height);
+      if (next >= cur - 0.005) return;
+      c.style.setProperty('--fit', next.toFixed(3));
+      c.classList.toggle('fit', true);
+    }
+  }
   function liftPhone() {
-    chapters.forEach((c) => { c.style.bottom = ''; });
+    chapters.forEach((c) => { c.style.bottom = ''; c.classList.toggle('fit', false); });
     if (innerWidth > 720) return;
     chapters.forEach((c) => {
-      const r = c.getBoundingClientRect();
       const minTop = UNDER_VIDEO[c.dataset.title] ? innerHeight * UNDER_VIDEO[c.dataset.title] + 12 : TOP_MIN;
+      fitPhone(c, minTop);
+      const r = c.getBoundingClientRect();
       const lift = clamp(r.top - minTop, 0, LIFT);
       if (lift > 0) c.style.bottom = `${innerHeight - r.bottom + lift}px`;
     });

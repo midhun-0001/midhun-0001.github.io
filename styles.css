@@ -942,3 +942,6 @@ html.has-cursor .intro-date { cursor: none; }
   .ride.yt .tank-glass { margin: 0 auto; width: auto; height: 50vh; aspect-ratio: 9 / 16; border-radius: 0 0 14px 14px; }
   .ride.yt .tank-credit { top: calc(50vh - 22px); bottom: auto; left: 0; right: 0; text-align: center; }
 }
+
+/* small phones: chapters too tall for the screen are scaled to fit (fitPhone in main.js) */
+.chapter.fit > * { zoom: var(--fit, 1); }
