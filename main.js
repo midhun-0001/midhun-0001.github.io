@@ -293,7 +293,7 @@
   const SSD_URL = 'https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js';
   const addScript = (src) => new Promise((ok, no) => { const sc = h('script', { src, async: '' }); sc.onload = ok; sc.onerror = no; document.head.append(sc); });
   let detector = null;
-  const loadDetector = () => detector || (detector = addScript(TF_URL).then(() => addScript(SSD_URL))
+  const loadDetector = () => lite ? Promise.resolve(null) : detector || (detector = addScript(TF_URL).then(() => addScript(SSD_URL))
     .then(() => window.cocoSsd.load({ base: 'lite_mobilenet_v2' })).catch((e) => { console.warn('tracking model unavailable', e); return null; }));
   const seen = new Map(); // src -> detections, so a photo is only analysed once
   // the detector reads a fresh, unscaled copy of the photo: the one on the page is stretched to the frame
@@ -395,8 +395,53 @@
     };
     if (img.complete && img.naturalWidth) make(); else img.addEventListener('load', make, { once: true });
   }
+  // phones: the viewer is a plain strip of photos that the browser itself scrolls and snaps:
+  // a swipe is native scrolling, nothing waits for a photo to decode, and there is no effect layer
+  let strip = null;
+  function stripMeta(k) {
+    const n = gItems.length, it = gItems[k];
+    gi = k;
+    const slides = $$('.ga-slide', strip);
+    slides.forEach((sl, q) => {
+      const v = $('video', sl);
+      if (v && q !== k) v.pause();
+      if (Math.abs(q - k) > 1) return; // load this photo and its neighbours only
+      const m = $('img', sl);
+      if (m && !m.getAttribute('src')) m.src = m.dataset.src;
+    });
+    $('#ga-count').textContent = n > 1 ? `${pad(k + 1)} / ${pad(n)}` : '';
+    gCredit.replaceChildren(
+      h('span', { class: 'ga-alt' }, it.diagram ? 'Diagram' : (it.alt || '')),
+      it.credit ? h('span', { class: 'ga-by' }, `Stand-in photograph · ${it.credit}`) : '');
+    const bs = $$('button', gThumbs);
+    bs.forEach((b, q) => b.setAttribute('aria-current', String(q === k)));
+    if (bs[k]) gThumbs.scrollTo({ left: bs[k].offsetLeft - (gThumbs.clientWidth - bs[k].offsetWidth) / 2 });
+  }
+  function buildStrip(items) {
+    strip = h('div', { class: 'ga-strip' }, ...items.map((it) => h('div', { class: 'ga-slide' },
+      it.diagram ? svg(DIAGRAMS[it.diagram])
+        : isVideo(it.src) ? h('video', { src: it.src, controls: '', playsinline: '', preload: 'none', 'aria-label': it.alt || '' })
+        : h('img', { 'data-src': it.mid || it.src, alt: it.alt || '', decoding: 'async' }))));
+    let raf = 0;
+    strip.addEventListener('scroll', () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const k = Math.round(strip.scrollLeft / (strip.clientWidth || 1));
+        if (k !== gi && k >= 0 && k < gItems.length) stripMeta(k);
+      });
+    }, { passive: true });
+    gStage.replaceChildren(strip);
+    stripMeta(0);
+  }
   function showItem(i) {
     const n = gItems.length;
+    if (lite && strip) {
+      const k = (i + n) % n;
+      strip.scrollTo({ left: k * strip.clientWidth, behavior: Math.abs(k - gi) > 1 || reduce ? 'auto' : 'smooth' });
+      stripMeta(k);
+      return;
+    }
     gDir = i < gi ? -1 : 1;
     gi = (i + n) % n;
     const it = gItems[gi];
@@ -438,11 +483,12 @@
       it.diagram ? 'DG' : isVideo(it.src) ? '▶' : h('img', { src: it.thumb || it.src, alt: '', loading: 'lazy' }))));
     $$('button', gThumbs).forEach((b, k) => b.addEventListener('click', () => showItem(k)));
     gStage.replaceChildren();
-    showItem(0);
+    strip = null;
+    if (lite) buildStrip(items); else showItem(0);
     $$('dialog.panel').forEach((d) => d !== gal && d.open && d.close());
     openPanel('gallery');
   }
-  addEventListener('resize', () => { const p = [...$$('.ga-pic', gStage)].pop(); if (gal.open && p) placeHud(p, gItems[gi], gItems.length); });
+  addEventListener('resize', () => { if (lite) return; const p = [...$$('.ga-pic', gStage)].pop(); if (gal.open && p) placeHud(p, gItems[gi], gItems.length); });
   $('#ga-prev').addEventListener('click', () => showItem(gi - 1));
   $('#ga-next').addEventListener('click', () => showItem(gi + 1));
   gal.addEventListener('keydown', (e) => {
@@ -451,7 +497,7 @@
   });
   // swipe on touch screens
   let sx = null;
-  gStage.addEventListener('pointerdown', (e) => { sx = e.clientX; });
+  gStage.addEventListener('pointerdown', (e) => { sx = lite ? null : e.clientX; }); // phones swipe the strip natively
   gStage.addEventListener('pointerup', (e) => {
     if (sx === null || gItems.length < 2) return;
     const dx = e.clientX - sx; sx = null;
