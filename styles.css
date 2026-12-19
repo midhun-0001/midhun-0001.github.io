@@ -956,3 +956,13 @@ html.gate #footer { visibility: hidden; }
 .ga-strip::-webkit-scrollbar { display: none; }
 .ga-slide { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
 .ga-slide img:not([src]) { visibility: hidden; }
+
+/* GSAP drives the chapter entrances once it is in (see startGsap in main.js): the CSS transitions step aside */
+.gs .chapter .ch-meta, .gs .chapter .ch-char, .gs .chapter .ch-line, .gs .chapter .ch-stats div,
+.gs .chapter .ch-quip, .gs .chapter .pill-link { transition: none; }
+.gs .ch-title { perspective: 600px; }
+.gs .ch-title .ch-word { transform-style: preserve-3d; }
+@media (max-width: 720px), (pointer: coarse) {
+  .gs .chapter .ch-char { opacity: 1; filter: none; transform: none; } /* phones animate whole words */
+  .gs .ch-title .ch-word { display: inline-block; }
+}

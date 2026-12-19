@@ -103,6 +103,7 @@
 
   // the interface follows the scroll
   let stage = -1, s = 0;
+  let onStage = null; // set once GSAP is in: plays each chapter's entrance
   const intro = $('#intro'), finale = $('#finale'), cue = $('#cue'), magicLine = $('#mk-line'), magicSys = $('#mk-sys');
   let orbitDone = false;
   const questsFound = new Set();
@@ -126,7 +127,9 @@
     // the end of the page: one orbit done
     if (footerOn && !orbitDone) { orbitDone = true; toast('Congratulations. You successfully completed one orbit.'); }
     if (st !== stage) {
+      const was = stage;
       stage = st;
+      if (onStage) onStage(st, was);
       chapters.forEach((ch, i) => ch.classList.toggle('on', i + 1 === st));
       railLinks.forEach((a, i) => a.classList.toggle('on', i + 1 === st));
       indexLinks.forEach((a, i) => a.classList.toggle('on', i === st));
@@ -1722,7 +1725,68 @@
   document.fonts.ready.then(() => { fontsIn = true; });
   const started = performance.now();
   const MIN = reduce ? 0 : 2400;
-  const enter = () => { if (loader.classList.contains('done')) return; loader.classList.add('done'); root.classList.remove('gate'); };
+
+  /* ---------- chapter entrances with GSAP ----------
+     GSAP (from jsDelivr, after the loading screen) plays each chapter's arrival as one staggered sequence:
+     the label, the title letter by letter, the text, the numbers counting up, the photo stack fanning out.
+     Scrolling down, things rise into place; scrolling back up, they drop in from above.
+     Phones get a lighter cut (whole words, no blur). Without GSAP, or with reduced motion, the CSS version runs. */
+  const GSAP_URL = 'https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js';
+  function startGsap() {
+    if (reduce) return;
+    addScript(GSAP_URL).then(() => {
+      const g = window.gsap;
+      if (!g) return;
+      g.config({ nullTargetWarn: false }); // not every chapter has stats, a quote or a link
+      root.classList.add('gs');
+      const blur = (px) => (lite ? 'none' : `blur(${px}px)`);
+      const COUNT = /^(\d{1,3})(\+?)$/; // small whole numbers count up; years and words do not
+      const parts = (ch) => ({
+        meta: $('.ch-meta', ch),
+        stack: $$('.ch-stack img', ch),
+        title: lite ? $$('.ch-word', ch) : $$('.ch-char', ch),
+        line: $$('.ch-line', ch),
+        stats: $$('.ch-stats > div', ch),
+        quip: $$('.ch-quip', ch),
+        pill: $$('.pill-link', ch),
+      });
+      const all = (o) => [o.meta, ...o.stack, ...o.title, ...o.line, ...o.stats, ...o.quip, ...o.pill];
+      const tls = new Map();
+      const play = (ch, dir) => {
+        const o = parts(ch);
+        if (tls.has(ch)) tls.get(ch).kill();
+        const tl = g.timeline({ defaults: { ease: 'expo.out' } });
+        tl.fromTo(o.meta, { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.6 }, 0)
+          .fromTo(o.title, { opacity: 0, yPercent: 70 * dir, rotationX: -60 * dir, filter: blur(8) },
+            { opacity: 1, yPercent: 0, rotationX: 0, filter: blur(0), duration: lite ? 0.8 : 1, stagger: { each: lite ? 0.06 : 0.022, from: dir > 0 ? 'start' : 'end' } }, 0.05)
+          .fromTo(o.line, { opacity: 0, y: 26 * dir, filter: blur(6) }, { opacity: 0.92, y: 0, filter: blur(0), duration: 1 }, 0.25)
+          .fromTo(o.stats, { opacity: 0, y: 34 * dir, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: 'back.out(1.7)', stagger: 0.1 }, 0.4)
+          .fromTo(o.quip, { opacity: 0, x: -22 }, { opacity: 1, x: 0, duration: 0.9 }, 0.6)
+          .fromTo(o.pill, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.8, ease: 'back.out(2)' }, 0.75);
+        if (o.stack.length) {
+          tl.fromTo(o.stack, { opacity: 0, scale: 0.5, rotation: (k) => (k - 1) * 22 },
+            { opacity: 1, scale: 1, rotation: 0, duration: 0.8, ease: 'back.out(2.2)', stagger: 0.08, clearProps: 'transform' }, 0.3);
+        }
+        // the numbers count up to their value, ending on the exact original text
+        o.stats.forEach((d, k) => {
+          const dt = $('dt', d), m = dt && dt.textContent.trim().match(COUNT);
+          if (!m || +m[1] < 2) return;
+          const text = dt.textContent, n = { v: 0 };
+          tl.to(n, { v: +m[1], duration: 1.1, ease: 'power2.out', onUpdate: () => { dt.textContent = `${Math.round(n.v)}${m[2]}`; }, onComplete: () => { dt.textContent = text; }, onInterrupt: () => { dt.textContent = text; } }, 0.45 + k * 0.1);
+        });
+        tls.set(ch, tl);
+      };
+      onStage = (st, was) => {
+        const dir = was > st ? -1 : 1;
+        chapters.forEach((ch, i) => {
+          if (i + 1 === st) play(ch, dir);
+          else if (tls.has(ch)) { tls.get(ch).kill(); tls.delete(ch); g.set(all(parts(ch)), { clearProps: 'all' }); }
+        });
+      };
+      // the chapter already on screen when GSAP arrives stays as it is; the next one plays
+    }).catch(() => { /* no GSAP: the CSS entrances carry on */ });
+  }
+  const enter = () => { if (loader.classList.contains('done')) return; loader.classList.add('done'); root.classList.remove('gate'); setTimeout(startGsap, 600); };
   setTimeout(enter, 4500);
   (function load() {
     const el = performance.now() - started;
