@@ -966,3 +966,13 @@ html.gate #footer { visibility: hidden; }
   .gs .chapter .ch-char { opacity: 1; filter: none; transform: none; } /* phones animate whole words */
   .gs .ch-title .ch-word { display: inline-block; }
 }
+
+/* About: five years across (2023 to 2027); 2027 is a plan, so it reads a little fainter */
+@media (min-width: 721px) {
+  .ch-stats:has(.ch-learnt):has(> div:nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px 22px; }
+  .ch-stats:has(.ch-learnt):has(> div:nth-child(5)) dt { font-size: clamp(24px, 2.2vw, 36px); }
+  .ch-stats:has(.ch-learnt):has(> div:nth-child(5)) dd { font-size: 12.5px; }
+}
+.ch-next { opacity: .72; }
+.chapter.on .ch-stats .ch-next { opacity: .72; }
+.ch-next dt::after { content: " ·"; color: var(--accent); }

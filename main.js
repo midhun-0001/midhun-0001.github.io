@@ -1760,7 +1760,7 @@
           .fromTo(o.title, { opacity: 0, yPercent: 70 * dir, rotationX: -60 * dir, filter: blur(8) },
             { opacity: 1, yPercent: 0, rotationX: 0, filter: blur(0), duration: lite ? 0.8 : 1, stagger: { each: lite ? 0.06 : 0.022, from: dir > 0 ? 'start' : 'end' } }, 0.05)
           .fromTo(o.line, { opacity: 0, y: 26 * dir, filter: blur(6) }, { opacity: 0.92, y: 0, filter: blur(0), duration: 1 }, 0.25)
-          .fromTo(o.stats, { opacity: 0, y: 34 * dir, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: 'back.out(1.7)', stagger: 0.1 }, 0.4)
+          .fromTo(o.stats, { opacity: 0, y: 34 * dir, scale: 0.94 }, { opacity: (k, el) => (el.classList.contains('ch-next') ? 0.72 : 1), y: 0, scale: 1, duration: 0.9, ease: 'back.out(1.7)', stagger: 0.1 }, 0.4)
           .fromTo(o.quip, { opacity: 0, x: -22 }, { opacity: 1, x: 0, duration: 0.9 }, 0.6)
           .fromTo(o.pill, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.8, ease: 'back.out(2)' }, 0.75);
         if (o.stack.length) {
@@ -1967,7 +1967,7 @@
   }
   function liftPhone() {
     chapters.forEach((c) => { c.style.bottom = ''; c.classList.toggle('fit', false); });
-    if (innerWidth > 720) return;
+    if (innerWidth > 720) { chapters.forEach((c) => fitPhone(c, TOP_MIN + 20)); return; } // wide screens: only scale a chapter that runs under the header
     chapters.forEach((c) => {
       const minTop = UNDER_VIDEO[c.dataset.title] ? innerHeight * UNDER_VIDEO[c.dataset.title] + 12 : TOP_MIN;
       fitPhone(c, minTop);
@@ -1981,6 +1981,8 @@
   addEventListener('resize', () => { clearTimeout(liftT); liftT = setTimeout(liftPhone, 150); });
   document.fonts.ready.then(liftPhone);
   liftPhone();
+  document.fonts.ready.then(liftPhone);
+  let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(liftPhone, 200); });
 
   if (history.scrollRestoration) history.scrollRestoration = 'manual';
   scrollTo(0, 0);
